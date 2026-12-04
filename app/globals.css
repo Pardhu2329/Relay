@@ -1,0 +1,378 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-canvas: #070809;
+  --color-panel: #0d0f11;
+  --color-raised: #121518;
+  --color-overlay: #171b1e;
+  --color-line: #23282c;
+  --color-line-strong: #343b40;
+  --color-ink: #f2f5f1;
+  --color-muted: #99a29b;
+  --color-faint: #646d67;
+  --color-lime: #c9f26b;
+  --color-lime-bright: #d9ff8a;
+  --color-violet: #b8a1ff;
+  --color-sky: #7dd3fc;
+  --color-rose: #f472b6;
+  --color-amber: #fbbf24;
+  --color-danger: #ff7a7a;
+  --color-success: #7ee2a8;
+
+  --radius-card: 14px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: #0a0e05;
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-lime) 65%, transparent);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a3035;
+    border-radius: 999px;
+    border: 2px solid var(--color-canvas);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3c444a;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.5;
+  }
+}
+
+@layer components {
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .bg-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .bg-radial-fade {
+    background: radial-gradient(
+      ellipse 80% 60% at 50% -10%,
+      rgba(201, 242, 107, 0.09),
+      transparent 60%
+    );
+  }
+
+  .text-gradient {
+    background: linear-gradient(180deg, #ffffff 20%, #a7afa9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .card {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 40%), var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .hairline {
+    border-color: color-mix(in srgb, var(--color-line) 80%, transparent);
+  }
+
+  .mono-label {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+  }
+
+  .flow-line {
+    stroke-dasharray: 5 7;
+    animation: dash 1.8s linear infinite;
+  }
+
+  .noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    border-radius: inherit;
+  }
+
+  .glow-lime {
+    box-shadow:
+      0 0 0 1px rgba(201, 242, 107, 0.14),
+      0 0 60px -18px rgba(201, 242, 107, 0.4);
+  }
+
+  .animate-rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .animate-fade {
+    animation: fade 0.6s ease both;
+  }
+
+  .delay-1 {
+    animation-delay: 90ms;
+  }
+  .delay-2 {
+    animation-delay: 180ms;
+  }
+  .delay-3 {
+    animation-delay: 280ms;
+  }
+  .delay-4 {
+    animation-delay: 380ms;
+  }
+
+  .pulse-dot {
+    position: relative;
+  }
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    opacity: 0.5;
+    animation: pulse-ring 1.8s ease-out infinite;
+  }
+
+  .prose-relay h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose-relay h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-top: 1.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .prose-relay p {
+    color: var(--color-muted);
+    font-size: 0.925rem;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+  .prose-relay ul,
+  .prose-relay ol {
+    color: var(--color-muted);
+    font-size: 0.925rem;
+    line-height: 1.75;
+    margin: 0.5rem 0 1.25rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .prose-relay ul {
+    list-style: disc;
+  }
+  .prose-relay ol {
+    list-style: decimal;
+  }
+  .prose-relay li::marker {
+    color: var(--color-lime);
+  }
+  .prose-relay code {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.8em;
+    color: var(--color-lime);
+    background: rgba(201, 242, 107, 0.08);
+    border: 1px solid rgba(201, 242, 107, 0.14);
+    border-radius: 5px;
+    padding: 0.1em 0.35em;
+  }
+  .prose-relay a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+  }
+  .prose-relay a:hover {
+    text-decoration-color: var(--color-lime);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* React Flow */
+.react-flow {
+  --xy-background-color: var(--color-canvas);
+  --xy-edge-stroke: #3c454b;
+  --xy-edge-stroke-selected: var(--color-lime);
+  --xy-connectionline-stroke: var(--color-lime);
+}
+
+.react-flow__controls {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.react-flow__controls-button {
+  background: var(--color-panel);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+  fill: var(--color-muted);
+  width: 28px;
+  height: 28px;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-raised);
+  color: var(--color-ink);
+  fill: var(--color-ink);
+}
+
+.react-flow__minimap {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(7, 8, 9, 0.72);
+}
+
+.react-flow__handle {
+  width: 9px;
+  height: 9px;
+  background: var(--color-canvas);
+  border: 1.5px solid #5c6661;
+  transition:
+    border-color 120ms,
+    background 120ms,
+    transform 120ms;
+}
+
+.react-flow__handle:hover {
+  border-color: var(--color-lime);
+  background: var(--color-lime);
+  transform: scale(1.25);
+}
+
+.react-flow__edge-text {
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  fill: var(--color-faint);
+}
+
+.react-flow__edge-textbg {
+  fill: var(--color-canvas);
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--color-lime) !important;
+}
+
+.react-flow__node {
+  cursor: grab;
+}
+
+.react-flow__node.dragging {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}
