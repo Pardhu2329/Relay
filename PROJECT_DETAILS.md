@@ -684,3 +684,203 @@ A concise demo path:
 - **Template** — a `{{ ... }}` reference resolved before node execution.
 - **Step key** — a camelCase name derived from a node name for use in `steps.*` references.
 - **Guest workspace** — a temporary provisioned account for the public demo.
+
+---
+
+## Appendix A — File map and importance
+
+This appendix maps the repository so a reviewer can move from a feature to the exact code that implements it. Importance labels describe **runtime or delivery criticality**, not code quality:
+
+- **Critical** — breaking it breaks execution, authentication, data integrity, or deployment.
+- **High** — a core product feature or a primary user flow.
+- **Supporting** — UX consistency, developer ergonomics, or presentation.
+- **Operational** — build, deployment, CI, onboarding, and documentation.
+
+### A.1 Root, configuration, and delivery
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `.dockerignore` | Excludes `node_modules`, `.next`, env files, Git metadata, and local artifacts from the Docker build context. | Keeps images smaller and prevents local secrets from being copied into an image. |
+| `.editorconfig` | Standardizes indentation, line endings, and final newlines across editors. | Reduces noisy diffs; keeps Markdown and TS consistent for contributors. |
+| `.env.example` | Documents required and optional environment variables: DB, app URL, encryption key, AI provider, worker concurrency, cookie security. | The onboarding contract. Missing values cause the most common setup failures. |
+| `.gitattributes` | Normalizes text to LF and marks images as binary. | Prevents CRLF churn on Windows and corrupted image diffs. |
+| `.github/workflows/ci.yml` | GitHub Actions pipeline: install, lint, typecheck, test, migrate/seed against Postgres, build. | The quality gate that catches regressions before a deploy. |
+| `.gitignore` | Ignores dependencies, build output, env files, coverage, artifacts, and local caches. | Prevents secrets and generated files from entering Git history. |
+| `.nvmrc` | Pins the intended Node major version. | Reproducible local runtime; matches CI and the Docker image. |
+| `biome.json` | Lint and formatting rules, including Next.js/React expectations. | Consistent code style and static checks; wired into CI. |
+| `docker-compose.yml` | Local Postgres 17 service with a named volume and healthcheck. | One-command local database; makes the project self-contained. |
+| `Dockerfile` | Multi-stage production image: install, build Next.js, prune dev dependencies, default web start. | The deployment artifact. Can run web, worker, or `start:all` via command override. |
+| `DEPLOYMENT.md` | Step-by-step Railway all-in-one and Vercel + Neon + Railway worker runbooks. | Turns “it works locally” into a repeatable deployment with secrets, migrations, and verification. |
+| `LICENSE` | MIT license for the project. | Sets legal reuse terms; important for a public portfolio repo. |
+| `README.md` | Primary project entry: screenshots, features, quick start, scripts, env vars, architecture summary, deployment pointer, resume bullets. | The first file a recruiter or reviewer opens. |
+| `PROJECT_DETAILS.md` | Product rationale, use cases, module map, language choices, end-to-end workflow, trade-offs, limitations, and this appendix. | The deep engineering narrative; the file you study before a viva or design review. |
+| `VIVA_PREP.md` | Technical and non-technical question bank with answers, demo scripts, and “do not claim” notes. | A rehearsal aid for vivas, interviews, and project presentations. |
+| `next.config.ts` | Next.js configuration: externalizes `postgres`, disables `x-powered-by`, disables managed agent docs/dev indicator. | Keeps the server bundle correct and the production output clean. |
+| `package.json` | Project metadata, engines, scripts, production and dev dependencies. | Defines how the app is built, tested, started, and deployed. |
+| `package-lock.json` | Exact resolved dependency tree. | Deterministic installs in CI and Docker; prevents “works on my machine” drift. |
+| `postcss.config.mjs` | Wires Tailwind CSS 4 into the Next.js CSS pipeline. | Required for the design system and all styling to build. |
+| `tsconfig.json` | TypeScript strictness, module resolution, JSX, and the `@/*` path alias. | Shared compile-time contract across web, worker, scripts, and tests. |
+| `vitest.config.ts` | Test runner configuration and `@/*` alias for tests. | Makes unit tests runnable without a Next.js server. |
+| `drizzle.config.ts` | Drizzle Kit configuration: schema location, migration output, database dialect. | Required to generate migrations from the schema. |
+
+### A.2 Database and generated schema
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `drizzle/0000_init.sql` | Initial SQL migration: users, sessions, workflows, schedules, credentials, runs, node runs, events, indexes, cascades. | The database contract. Without it, the app has no schema. |
+| `drizzle/meta/_journal.json` | Tracks applied migration order. | Drizzle uses it to apply migrations in sequence. |
+| `drizzle/meta/0000_snapshot.json` | Snapshot of the schema at migration time. | Lets Drizzle generate the next migration accurately. |
+| `lib/db/schema.ts` | Drizzle table definitions, column types, indexes, foreign keys, and inferred row types. | The canonical data model; every query and migration depends on it. |
+| `lib/db/index.ts` | Creates the Postgres connection pool and Drizzle client; reuses it across hot reloads. | Single source of DB connectivity; `prepare: false` helps with pooled providers. |
+| `lib/db/queries.ts` | Read queries: workspace aggregates, dashboard chart data, run lists with filters, run details, latest runs, credentials, workflow pickers. | Keeps SQL/aggregation out of pages and API routes; centralizes ownership joins. |
+
+### A.3 Application pages and layouts
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `app/layout.tsx` | Root HTML, Geist fonts, metadata, viewport, toaster. | Global shell for every route; controls first paint and notification behavior. |
+| `app/globals.css` | Design tokens, Tailwind import, base styles, custom utilities, React Flow overrides, reduced-motion rules. | The visual language and canvas styling; without it the product is unusable. |
+| `app/icon.svg` | Favicon/brand mark. | Small polish that makes the project feel finished. |
+| `app/page.tsx` | Public landing page: value proposition, product visual, feature grid, workflow story, architecture teaser, CTA. | Converts a visitor into a demo user or reviewer. |
+| `app/architecture/page.tsx` | Public engineering notes: lifecycle, engine, queue, data model, security, trade-offs, roadmap. | Shows system understanding beyond screenshots; strong interview material. |
+| `app/login/page.tsx` | Server-rendered login page; redirects already-authenticated users. | One of the two public entry points into the workspace. |
+| `app/signup/page.tsx` | Server-rendered sign-up page; redirects authenticated users. | Account creation entry point. |
+| `app/(app)/layout.tsx` | Auth guard for the workspace plus the `AppShell` layout. | Prevents unauthenticated access to all workspace pages. |
+| `app/(app)/dashboard/page.tsx` | Loads workspace stats/chart/recent runs and renders stat cards, chart, run mix, active workflows. | The operational home screen. |
+| `app/(app)/workflows/page.tsx` | Loads workflows and renders the searchable/filterable workflow library. | Entry point to the builder and workflow management. |
+| `app/(app)/runs/page.tsx` | Server-side run filtering, pagination, and run table. | The audit/history surface; demonstrates query design. |
+| `app/(app)/runs/[id]/page.tsx` | Loads a run, node runs, and events; renders timeline, payloads, errors, retry. | The core observability page; answers “what happened?” |
+| `app/(app)/credentials/page.tsx` | Loads credential metadata and renders the credentials manager. | Secure auth-value management for HTTP nodes. |
+| `app/(builder)/layout.tsx` | Auth-only layout for the full-screen builder; no app sidebar. | Gives the canvas maximum room while still protecting the route. |
+| `app/(builder)/workflows/[id]/page.tsx` | Loads workflow, credentials, and latest run; maps them into builder props. | The server-to-client boundary for the editor; controls the initial state of the graph and console. |
+
+### A.4 API routes
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `app/api/auth/signup/route.ts` | Validates name/email/password, checks duplicates, hashes password, creates user and starter workflow, issues session. | Account creation; the first write path. |
+| `app/api/auth/login/route.ts` | Looks up user, verifies scrypt hash, creates session, sets cookie. | Authentication boundary and brute-force target (rate-limited). |
+| `app/api/auth/logout/route.ts` | Deletes the session row and clears the cookie. | Proper session termination. |
+| `app/api/auth/me/route.ts` | Returns the current session user or 401. | Client/session probe and API completeness. |
+| `app/api/auth/demo/route.ts` | Rate-limited guest provisioning: creates a user, sample workflows/runs/schedules, session, returns redirect. | The zero-friction recruiter demo. |
+| `app/api/health/route.ts` | Runs `select 1` and returns 200/503 with service/database status. | Deployment health check; catches DB misconfiguration immediately. |
+| `app/api/workflows/route.ts` | Lists workflows; creates from a template with name/description, workflow limit, webhook-token check, schedule sync. | New workflow entry point. |
+| `app/api/workflows/[id]/route.ts` | Reads, updates, or deletes one owned workflow; validates graph, normalizes webhook token, syncs schedule, handles status changes. | The most important mutation route: graph + trigger consistency. |
+| `app/api/workflows/[id]/run/route.ts` | Validates ownership and manual input, enqueues a run. | Manual execution path; deliberately does not execute inline. |
+| `app/api/runs/[id]/route.ts` | Returns run, node runs, and events for the authenticated owner. | Feeds the builder’s final-state refresh and client views. |
+| `app/api/runs/[id]/events/route.ts` | SSE stream: polls `run_events` by cursor, sends logs/heartbeats, closes on terminal state. | Real-time execution visibility. |
+| `app/api/runs/[id]/retry/route.ts` | Enqueues a new run with the previous input; rejects in-flight runs. | Recovery without rebuilding the payload. |
+| `app/api/credentials/route.ts` | Lists metadata; creates encrypted bearer/basic/API-key credentials; never returns secrets. | Secure integration credentials. |
+| `app/api/credentials/[id]/route.ts` | Deletes an owned credential. | Lifecycle management; prevents stale secrets. |
+| `app/api/webhooks/[token]/route.ts` | Public webhook ingestion: active-workflow lookup, optional secret, payload cap/parsing, header/query capture, enqueue. | External trigger boundary; needs careful security and size limits. |
+| `app/api/demo/echo/route.ts` | Deterministic echo endpoint with `?fail=1` and optional delay; reports whether auth was present. | Lets sample workflows run offline and makes credential injection testable. |
+
+### A.5 Components
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `components/app-shell.tsx` | Sidebar, mobile drawer, active navigation, user card, logout, new-workflow CTA. | Workspace navigation and account context. |
+| `components/auth-form.tsx` | Client login/sign-up form: validation, show/hide password, error states, demo button. | Primary auth UX. |
+| `components/auth-shell.tsx` | Split auth layout with product visual and quote. | Keeps auth pages visually consistent with the landing page. |
+| `components/demo-button.tsx` | Creates a guest workspace, shows loading/error toasts, redirects to dashboard. | One-click demo conversion. |
+| `components/logo.tsx` | Brand mark and wordmark. | Identity/polish. |
+| `components/site-nav.tsx` | Public sticky nav and mobile menu. | Landing/architecture navigation. |
+| `components/site-footer.tsx` | Public footer with product/engineering/stack links. | Completes the public pages. |
+| `components/page-header.tsx` | Consistent page title, eyebrow, description, and actions. | Visual consistency across workspace pages. |
+| `components/stat-card.tsx` | Dashboard metric card. | Reusable overview UI. |
+| `components/runs-chart.tsx` | 14-day success/failure bar chart with tooltips and legend. | Makes run volume legible at a glance. |
+| `components/run-mix.tsx` | 14-day donut, success/failure/in-flight counts, reliability stats. | Complements the volume chart; shows reliability. |
+| `components/run-rows.tsx` | Responsive recent-runs list with status, workflow, trigger, duration, time. | Shared run-table presentation. |
+| `components/run-actions.tsx` | Live auto-refresh, queued-worker hint, retry button. | Keeps active runs understandable and recoverable. |
+| `components/empty-state.tsx` | Consistent empty/error state with optional action. | Prevents dead-end screens. |
+| `components/json-view.tsx` | Pretty JSON/string viewer with copy and height cap. | Payload inspection without a separate JSON tool. |
+| `components/architecture-diagram.tsx` | Visual four-layer architecture summary. | Explains the system without reading code. |
+| `components/credentials-manager.tsx` | Credential list, create modal with type-specific fields, delete confirmation, encryption notes. | Secure credential UX; values are write-only. |
+| `components/node-icon.tsx` | Maps node types to Lucide icons. | Consistent identity for nodes across builder/dashboard/runs. |
+| `components/status-badge.tsx` | Workflow, run, node, and trigger badges with consistent colors/dots. | Status semantics must be consistent everywhere. |
+| `components/landing/hero-canvas.tsx` | Static product mock with branching nodes, run chip, retry chip. | The visual hook on the landing page. |
+| `components/builder/builder.tsx` | Builder orchestrator: React Flow state, node/edge edits, validation, save, run, SSE subscription, finalize, modals, mobile panels, panel collapse. | The most complex client component; the core authoring experience. |
+| `components/builder/flow-node.tsx` | Custom canvas node: icon, name, summary, status, handles, condition true/false outputs. | Visual graph semantics; branch handles must be correct. |
+| `components/builder/node-palette.tsx` | Grouped node list, drag/drop, click-to-add, one-trigger enforcement. | How users construct graphs. |
+| `components/builder/node-config.tsx` | Type-specific forms: webhook URL/secret, cron/timezone, HTTP method/URL/headers/body/credential/retry, code, condition, AI prompt, delay. | The main configuration surface; bad defaults here break workflows. |
+| `components/builder/builder-settings.tsx` | Workflow description, status, validation summary, execution-model explanation, delete. | Editing workflow-level properties without a selected node. |
+| `components/builder/run-console.tsx` | Run status, step list, live logs, output tab, queued hint, details link. | The visible payoff of the execution engine. |
+| `components/builder/types.ts` | Serialized builder/run/credential types. | Keeps server-to-client props explicit. |
+| `components/workflows/workflows-view.tsx` | Workflow grid, search, status filters, stats, create dialog state. | Library interaction and discovery. |
+| `components/workflows/new-workflow-dialog.tsx` | Template picker, name, AI/HTTP notes, creation request. | Converts templates into an editable graph. |
+| `components/ui/button.tsx` | Button variants/sizes and shared styling. | Primary interaction primitive. |
+| `components/ui/input.tsx` | Styled text input with invalid state. | Form foundation. |
+| `components/ui/textarea.tsx` | Styled multiline input. | Prompts, code, JSON, descriptions. |
+| `components/ui/select.tsx` | Styled native select with chevron. | Filters and enum-like settings. |
+| `components/ui/label.tsx` | Label and field-hint primitives. | Form accessibility/consistency. |
+| `components/ui/badge.tsx` | Tone variants for status/metadata labels. | Consistent semantic color. |
+| `components/ui/modal.tsx` | Accessible-enough dialog with portal, escape/backdrop close, scroll lock. | Destructive and configuration flows. |
+| `components/ui/copy-button.tsx` | Clipboard copy with success state. | Secure token/URL/ID copying. |
+
+### A.6 Domain, security, and data libraries
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `lib/types.ts` | Shared unions/interfaces for node types, run statuses, graph, HTTP/AI results, dashboard/run shapes. | Compile-time contract across every layer. |
+| `lib/nodes.ts` | Node registry, labels/descriptions/colors, default configs, IDs, webhook token generation, summaries. | Single source of truth for node metadata. |
+| `lib/cron.ts` | Cron parsing, next-occurrence calculation, timezone validation. | Scheduling correctness and graph validation. |
+| `lib/validation.ts` | Zod schemas for auth, workflows, graphs, credentials, manual runs; graph issues are attached as Zod errors. | Prevents malformed or unsafe state at every API boundary. |
+| `lib/workflow-service.ts` | Ensures webhook tokens, checks uniqueness, syncs schedule rows and enabled state. | Keeps graph triggers consistent with DB side tables. |
+| `lib/templates.ts` | Builds the four sample DAGs plus blank. | Onboarding and demo realism. |
+| `lib/auth.ts` | Session creation/destruction, hashed-token lookup, cookie options. | Authentication core; cookie security matters in production. |
+| `lib/password.ts` | scrypt hashing and constant-time verification. | Password storage without plaintext or fast hashes. |
+| `lib/crypto.ts` | AES-256-GCM encrypt/decrypt, SHA-256, random tokens, constant-time equality. | Credential confidentiality and secret comparison. |
+| `lib/api.ts` | `apiError`, client IP extraction, bounded JSON body reader. | Consistent API errors and upload limits. |
+| `lib/rate-limit.ts` | Process-local fixed-window counters. | Basic abuse protection; documented as non-distributed. |
+| `lib/http.ts` | HTTP client with timeout, redirect cap, response parsing/size cap, SSRF/DNS/private-range checks. | Safe outbound HTTP for user-defined URLs. |
+| `lib/ai.ts` | OpenAI-compatible chat completion client plus deterministic simulated output. | AI node without vendor lock-in or a mandatory key. |
+| `lib/credentials.ts` | Loads owned encrypted credentials and builds auth headers. | Keeps secrets out of workflow JSON and injects them only in the worker. |
+| `lib/queue.ts` | Enqueue and the atomic `FOR UPDATE SKIP LOCKED` claim. | The queue primitive. |
+| `lib/scheduler.ts` | Due-schedule locking/advancement and stuck-run reaping. | Reliable cron execution and failure cleanup. |
+| `lib/runner.ts` | Loads a run/workflow, creates node rows, wires callbacks, persists node/run/event state, logs. | The bridge between the engine and the database. |
+| `lib/truncate.ts` | Recursive JSON clipping, size/depth/array limits, error message caps. | Prevents payload bloat and circular JSON failures. |
+| `lib/demo-data.ts` | Demo/guest provisioning, synthetic runs with node/event records, starter workflow, cleanup. | Makes the empty product look and behave like a real workspace. |
+| `lib/utils.ts` | `cn`, duration/date/relative-time/percent formatting, initials, greeting. | Shared presentation helpers. |
+
+### A.7 Execution engine
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `lib/engine/contracts.ts` | Service and node-result interfaces. | Dependency injection for tests and a clean engine boundary. |
+| `lib/engine/graph.ts` | Graph validation, reachability, branch-handle rules, cycle detection, topological sort, trigger lookup. | Protects the executor from invalid DAGs; used on save and before execution. |
+| `lib/engine/interpolate.ts` | Dot/bracket path resolution, `{{ }}` interpolation, step-key generation, template context, upstream discovery. | Data flow between nodes is the heart of a workflow engine. |
+| `lib/engine/sandbox.ts` | `node:vm` code runner and condition evaluator with timeouts and captured logs. | Executes user-authored transforms and conditions. |
+| `lib/engine/nodes.ts` | Concrete executors for HTTP, transform, condition, AI, delay, triggers; attempt limits. | Translates node config into side effects/results. |
+| `lib/engine/execute.ts` | Topological loop, active-edge tracking, input merging, retries/backoff, callbacks, skipped-path handling. | The core execution algorithm. |
+
+### A.8 Worker, scripts, tests, and assets
+
+| File | What it does | Why it matters |
+| --- | --- | --- |
+| `workers/worker.ts` | Starts worker loops, scheduler loop, reaper loop, graceful shutdown. | Without it, queued runs never execute and schedules never fire. |
+| `scripts/migrate.ts` | Loads env, applies Drizzle migrations, closes the client. | Deployment/setup step. |
+| `scripts/seed.ts` | Recreates the seeded demo workspace and prints credentials. | First-run experience and demo data. |
+| `scripts/keygen.ts` | Prints a new 32-byte hex encryption key. | Safe production secret setup. |
+| `scripts/api-check.mjs` | End-to-end smoke test for auth, webhook secret, credentials, branch behavior, validation, templates, cleanup. | Catches integration failures unit tests cannot see. |
+| `tests/graph.test.ts` | Graph validation, cycles, disconnected nodes, triggers, templates, topological order. | Protects DAG integrity. |
+| `tests/interpolate.test.ts` | Paths, raw vs embedded templates, step-key collisions, upstream discovery. | Protects data flow between nodes. |
+| `tests/execute.test.ts` | Linear execution, branch skipping, HTTP templating, retries/backoff, failure propagation. | Protects the execution algorithm. |
+| `tests/security.test.ts` | AES-GCM, hashing, scrypt, SSRF ranges/protocol/credential rules. | Protects the security primitives. |
+| `tests/truncate.test.ts` | String/array/depth limits, cycles, dates, errors. | Protects persistence from pathological payloads. |
+| `docs/screenshots/*.png` | Portfolio screenshots used by the README. | Presentation assets; not used at runtime. |
+
+### A.9 Generated or ignored files
+
+These are intentionally not tracked:
+
+| Path | Why it exists | Importance |
+| --- | --- | --- |
+| `.next/` | Next.js development/build output. | Recreated by `npm run dev`/`npm run build`; never edit. |
+| `node_modules/` | Installed dependencies. | Recreated by `npm install`; never commit. |
+| `.env.local` | Local secrets: DB URL, encryption key, optional AI key. | Must remain private; `.env.example` is the safe template. |
+| `tsconfig.tsbuildinfo` | Incremental TypeScript cache. | Safe to delete; regenerated. |
+| `artifacts/` | Temporary screenshots/visual-test output from development. | Ignored; not part of the product. |
+| `AGENTS.md` | Next.js managed agent instructions (disabled in `next.config.ts`). | Not needed for runtime; can be regenerated by tools if enabled. |
+
+If a reviewer asks “show me where X lives,” use this table to navigate from the user-facing flow to the exact module rather than searching the whole repository.
+

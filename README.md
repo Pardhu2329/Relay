@@ -5,6 +5,7 @@
 Relay is a small, complete automation studio: a drag-and-drop DAG editor, typed nodes, a durable queue, a worker pool, live run logs, retries, encrypted credentials, and a full execution trail. It is built to be understood — every guarantee maps to code you can read.
 
 > **Full rationale, module map, language choices, and end-to-end workflow:** [PROJECT_DETAILS.md](PROJECT_DETAILS.md)
+> **Viva and interview question bank:** [VIVA_PREP.md](VIVA_PREP.md)
 
 ![Relay workflow builder](docs/screenshots/builder.png)
 
