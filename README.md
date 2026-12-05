@@ -94,7 +94,7 @@ RETURNING id, workflow_id;
 **Prerequisites:** Node 22+ and Docker Desktop.
 
 ```bash
-git clone <your-fork-url> relay
+git clone https://github.com/Pardhu2329/Relay.git relay
 cd relay
 npm install
 docker compose up -d

@@ -137,78 +137,78 @@ Relay is not intended to be:
 
 ### 5.1 User-facing modules
 
-| Module | Location | Responsibility |
-| --- | --- | --- |
-| Landing page | `app/page.tsx` | Product explanation, architecture preview, demo entry point |
-| Auth screens | `app/login`, `app/signup`, `components/auth-form.tsx` | Sign-in, sign-up, guest demo access |
-| App shell | `components/app-shell.tsx` | Sidebar navigation, mobile drawer, user menu |
-| Dashboard | `app/(app)/dashboard/page.tsx` | Workspace stats, run volume, run mix, recent runs, active workflows |
-| Workflow library | `app/(app)/workflows`, `components/workflows/*` | Search, filter, run, activate/pause, delete, create from templates |
-| Workflow builder | `app/(builder)/workflows/[id]`, `components/builder/*` | Full-screen canvas, node palette, configuration, save/run lifecycle, live console |
-| Runs list | `app/(app)/runs/page.tsx` | Filterable execution history with pagination |
-| Run detail | `app/(app)/runs/[id]/page.tsx` | Node timeline, payload inspection, event log, retry |
-| Credentials | `app/(app)/credentials`, `components/credentials-manager.tsx` | Encrypted auth values for HTTP nodes |
-| Architecture page | `app/architecture/page.tsx` | Public engineering write-up and trade-offs |
+| Module            | Location                                                      | Responsibility                                                                    |
+| ----------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Landing page      | `app/page.tsx`                                                | Product explanation, architecture preview, demo entry point                       |
+| Auth screens      | `app/login`, `app/signup`, `components/auth-form.tsx`         | Sign-in, sign-up, guest demo access                                               |
+| App shell         | `components/app-shell.tsx`                                    | Sidebar navigation, mobile drawer, user menu                                      |
+| Dashboard         | `app/(app)/dashboard/page.tsx`                                | Workspace stats, run volume, run mix, recent runs, active workflows               |
+| Workflow library  | `app/(app)/workflows`, `components/workflows/*`               | Search, filter, run, activate/pause, delete, create from templates                |
+| Workflow builder  | `app/(builder)/workflows/[id]`, `components/builder/*`        | Full-screen canvas, node palette, configuration, save/run lifecycle, live console |
+| Runs list         | `app/(app)/runs/page.tsx`                                     | Filterable execution history with pagination                                      |
+| Run detail        | `app/(app)/runs/[id]/page.tsx`                                | Node timeline, payload inspection, event log, retry                               |
+| Credentials       | `app/(app)/credentials`, `components/credentials-manager.tsx` | Encrypted auth values for HTTP nodes                                              |
+| Architecture page | `app/architecture/page.tsx`                                   | Public engineering write-up and trade-offs                                        |
 
 ### 5.2 API modules
 
-| Route group | Responsibility |
-| --- | --- |
-| `/api/auth/*` | Sign-up, login, logout, current session, guest demo provisioning |
-| `/api/workflows` | List/create workflows, validate templates |
-| `/api/workflows/[id]` | Read/update/delete, status changes, graph validation, trigger synchronization |
-| `/api/workflows/[id]/run` | Manual run enqueue |
-| `/api/runs/[id]` | Run detail for the client |
-| `/api/runs/[id]/events` | SSE stream of persisted run events |
-| `/api/runs/[id]/retry` | New run with the previous input |
-| `/api/credentials` | Write-only credential management |
-| `/api/webhooks/[token]` | Public trigger endpoint with optional shared secret |
-| `/api/demo/echo` | Deterministic demo target used by seeded workflows |
+| Route group               | Responsibility                                                                |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| `/api/auth/*`             | Sign-up, login, logout, current session, guest demo provisioning              |
+| `/api/workflows`          | List/create workflows, validate templates                                     |
+| `/api/workflows/[id]`     | Read/update/delete, status changes, graph validation, trigger synchronization |
+| `/api/workflows/[id]/run` | Manual run enqueue                                                            |
+| `/api/runs/[id]`          | Run detail for the client                                                     |
+| `/api/runs/[id]/events`   | SSE stream of persisted run events                                            |
+| `/api/runs/[id]/retry`    | New run with the previous input                                               |
+| `/api/credentials`        | Write-only credential management                                              |
+| `/api/webhooks/[token]`   | Public trigger endpoint with optional shared secret                           |
+| `/api/demo/echo`          | Deterministic demo target used by seeded workflows                            |
 
 ### 5.3 Domain modules
 
-| Module | Location | Responsibility |
-| --- | --- | --- |
-| Graph validation | `lib/engine/graph.ts` | One trigger, no cycles, reachability, branch-handle rules, topological order |
-| Templating | `lib/engine/interpolate.ts` | `{{ input.* }}`, `{{ trigger.* }}`, `{{ steps.* }}` resolution and step-key generation |
-| Executor | `lib/engine/execute.ts` | Topological execution, active-edge tracking, branch skipping, retries, callbacks |
-| Node runners | `lib/engine/nodes.ts` | HTTP, transform, condition, AI, delay, trigger behavior |
-| Sandbox | `lib/engine/sandbox.ts` | `node:vm` transforms and condition evaluation with timeouts |
-| Workflow templates | `lib/templates.ts` | Blank, API health, support triage, release digest, lead router |
-| HTTP client | `lib/http.ts` | Timeouts, redirects, response parsing, SSRF checks |
-| AI client | `lib/ai.ts` | OpenAI-compatible calls plus explicit simulated mode |
-| Credentials | `lib/credentials.ts` | Ownership-scoped decryption and auth-header construction |
-| Run lifecycle | `lib/runner.ts` | Persists node runs/events and the final run state |
-| Queue | `lib/queue.ts` | Enqueue and atomic claim |
-| Scheduler | `lib/scheduler.ts` | Due-cron claims, next-run advancement, stale-run reaper |
-| Demo data | `lib/demo-data.ts` | Seeded demo account and guest workspace provisioning |
+| Module             | Location                    | Responsibility                                                                         |
+| ------------------ | --------------------------- | -------------------------------------------------------------------------------------- |
+| Graph validation   | `lib/engine/graph.ts`       | One trigger, no cycles, reachability, branch-handle rules, topological order           |
+| Templating         | `lib/engine/interpolate.ts` | `{{ input.* }}`, `{{ trigger.* }}`, `{{ steps.* }}` resolution and step-key generation |
+| Executor           | `lib/engine/execute.ts`     | Topological execution, active-edge tracking, branch skipping, retries, callbacks       |
+| Node runners       | `lib/engine/nodes.ts`       | HTTP, transform, condition, AI, delay, trigger behavior                                |
+| Sandbox            | `lib/engine/sandbox.ts`     | `node:vm` transforms and condition evaluation with timeouts                            |
+| Workflow templates | `lib/templates.ts`          | Blank, API health, support triage, release digest, lead router                         |
+| HTTP client        | `lib/http.ts`               | Timeouts, redirects, response parsing, SSRF checks                                     |
+| AI client          | `lib/ai.ts`                 | OpenAI-compatible calls plus explicit simulated mode                                   |
+| Credentials        | `lib/credentials.ts`        | Ownership-scoped decryption and auth-header construction                               |
+| Run lifecycle      | `lib/runner.ts`             | Persists node runs/events and the final run state                                      |
+| Queue              | `lib/queue.ts`              | Enqueue and atomic claim                                                               |
+| Scheduler          | `lib/scheduler.ts`          | Due-cron claims, next-run advancement, stale-run reaper                                |
+| Demo data          | `lib/demo-data.ts`          | Seeded demo account and guest workspace provisioning                                   |
 
 ### 5.4 Infrastructure modules
 
-| Module | Responsibility |
-| --- | --- |
-| `lib/db/schema.ts` | Drizzle schema for users, sessions, workflows, schedules, credentials, runs, node runs, run events |
-| `lib/db/queries.ts` | Dashboard aggregation, run filters, detail queries, ownership joins |
-| `lib/db/index.ts` | Postgres client and Drizzle instance |
-| `lib/auth.ts` | Session creation, hashed-token lookup, cookie options |
-| `lib/crypto.ts` | AES-256-GCM encryption, hashing, random tokens, constant-time comparison |
-| `lib/password.ts` | scrypt password hashing and verification |
-| `lib/rate-limit.ts` | Process-local fixed-window limits |
-| `lib/truncate.ts` | Recursive JSON clipping for safe persistence |
-| `workers/worker.ts` | Long-running worker pool, scheduler loop, reaper loop |
+| Module              | Responsibility                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `lib/db/schema.ts`  | Drizzle schema for users, sessions, workflows, schedules, credentials, runs, node runs, run events |
+| `lib/db/queries.ts` | Dashboard aggregation, run filters, detail queries, ownership joins                                |
+| `lib/db/index.ts`   | Postgres client and Drizzle instance                                                               |
+| `lib/auth.ts`       | Session creation, hashed-token lookup, cookie options                                              |
+| `lib/crypto.ts`     | AES-256-GCM encryption, hashing, random tokens, constant-time comparison                           |
+| `lib/password.ts`   | scrypt password hashing and verification                                                           |
+| `lib/rate-limit.ts` | Process-local fixed-window limits                                                                  |
+| `lib/truncate.ts`   | Recursive JSON clipping for safe persistence                                                       |
+| `workers/worker.ts` | Long-running worker pool, scheduler loop, reaper loop                                              |
 
 ### 5.5 Tooling and verification
 
-| Module | Purpose |
-| --- | --- |
-| `tests/` | 36 Vitest tests across graph, templating, executor, security, and truncation |
-| `scripts/migrate.ts` | Applies checked-in SQL migrations |
-| `scripts/seed.ts` | Recreates the seeded demo workspace |
-| `scripts/api-check.mjs` | End-to-end smoke test for auth, webhook secrets, credentials, validation, and templates |
-| `drizzle/` | Generated SQL migration and metadata, committed for reproducibility |
-| `.github/workflows/ci.yml` | Lint, typecheck, tests, migrations + seed, production build |
-| `Dockerfile` / `docker-compose.yml` | Web/worker image and local Postgres |
-| `biome.json` | Lint/format configuration |
+| Module                              | Purpose                                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------------------- |
+| `tests/`                            | 36 Vitest tests across graph, templating, executor, security, and truncation            |
+| `scripts/migrate.ts`                | Applies checked-in SQL migrations                                                       |
+| `scripts/seed.ts`                   | Recreates the seeded demo workspace                                                     |
+| `scripts/api-check.mjs`             | End-to-end smoke test for auth, webhook secrets, credentials, validation, and templates |
+| `drizzle/`                          | Generated SQL migration and metadata, committed for reproducibility                     |
+| `.github/workflows/ci.yml`          | Lint, typecheck, tests, migrations + seed, production build                             |
+| `Dockerfile` / `docker-compose.yml` | Web/worker image and local Postgres                                                     |
+| `biome.json`                        | Lint/format configuration                                                               |
 
 ---
 
@@ -304,16 +304,16 @@ They communicate only through Postgres. That boundary is deliberate: a web deplo
 
 ## 8. Data model
 
-| Table | Purpose | Important details |
-| --- | --- | --- |
-| `users` | Account records | Unique email, scrypt password hash |
-| `sessions` | Login sessions | Token is hashed with SHA-256 before storage; 30-day expiry |
-| `workflows` | Graph and metadata | Graph stored as JSONB; unique webhook token; draft/active/paused |
-| `schedules` | Cron state | One per scheduled workflow; `(enabled, next_run_at)` indexed |
-| `credentials` | Encrypted auth values | AES-256-GCM ciphertext only; scoped by user |
-| `runs` | Execution envelope | Status, trigger, input/output, error, duration, timestamps |
-| `node_runs` | Per-node state | Unique `(run_id, node_id)`, attempt, payloads, timing |
-| `run_events` | Append-only telemetry | Bigserial cursor used by SSE |
+| Table         | Purpose               | Important details                                                |
+| ------------- | --------------------- | ---------------------------------------------------------------- |
+| `users`       | Account records       | Unique email, scrypt password hash                               |
+| `sessions`    | Login sessions        | Token is hashed with SHA-256 before storage; 30-day expiry       |
+| `workflows`   | Graph and metadata    | Graph stored as JSONB; unique webhook token; draft/active/paused |
+| `schedules`   | Cron state            | One per scheduled workflow; `(enabled, next_run_at)` indexed     |
+| `credentials` | Encrypted auth values | AES-256-GCM ciphertext only; scoped by user                      |
+| `runs`        | Execution envelope    | Status, trigger, input/output, error, duration, timestamps       |
+| `node_runs`   | Per-node state        | Unique `(run_id, node_id)`, attempt, payloads, timing            |
+| `run_events`  | Append-only telemetry | Bigserial cursor used by SSE                                     |
 
 ### Relationships
 
@@ -354,11 +354,13 @@ The graph shape is user-authored and changes frequently. Normalizing nodes and e
 There are three user-facing paths into the same queue:
 
 #### Manual
+
 - The builder’s Run button saves any pending edits and calls `POST /api/workflows/:id/run`.
 - The route validates ownership and enqueues a run with `trigger = manual`.
 - Manual test payloads are passed as the trigger input and are not persisted into the graph.
 
 #### Webhook
+
 - An active workflow exposes `POST /api/webhooks/:token`.
 - If a shared secret is configured, the caller must send it in `x-relay-secret`; comparison is constant-time.
 - The route caps the body at 256KB, parses JSON when appropriate, and stores a sanitized input:
@@ -369,6 +371,7 @@ There are three user-facing paths into the same queue:
 - It enqueues a run with `trigger = webhook`.
 
 #### Schedule
+
 - A worker loop ticks every 15 seconds.
 - It selects due schedules with `FOR UPDATE SKIP LOCKED` inside a transaction.
 - For each due schedule:
@@ -469,16 +472,16 @@ Postgres guarantees that two workers cannot claim the same row. Workers can run 
 
 ## 10. Node types and semantics
 
-| Node | Input | Output | Notes |
-| --- | --- | --- | --- |
-| Manual trigger | Test payload | Same payload | Never fires automatically |
-| Webhook trigger | Sanitized request | `{ body, headers, query, receivedAt }` | Active workflows only; optional secret |
-| Schedule trigger | Scheduled metadata | `{ scheduledAt, cron, timezone, workflow }` | Timezone-aware |
-| HTTP request | Any payload | `{ status, ok, url, headers, body, durationMs }` | SSRF guard, timeout, retries, credentials |
-| Code | Any payload | Whatever the snippet returns | `vm`, 2s timeout, no `require`/`process` |
-| Condition | Any payload | Input passes through; metadata records branch | Activates true or false; 1s timeout |
-| AI | Any payload | `{ text, model, simulated }` | OpenAI-compatible; retries |
-| Wait | Any payload | Input passes through; metadata records wait | Max 60s; occupies a worker slot |
+| Node             | Input              | Output                                           | Notes                                     |
+| ---------------- | ------------------ | ------------------------------------------------ | ----------------------------------------- |
+| Manual trigger   | Test payload       | Same payload                                     | Never fires automatically                 |
+| Webhook trigger  | Sanitized request  | `{ body, headers, query, receivedAt }`           | Active workflows only; optional secret    |
+| Schedule trigger | Scheduled metadata | `{ scheduledAt, cron, timezone, workflow }`      | Timezone-aware                            |
+| HTTP request     | Any payload        | `{ status, ok, url, headers, body, durationMs }` | SSRF guard, timeout, retries, credentials |
+| Code             | Any payload        | Whatever the snippet returns                     | `vm`, 2s timeout, no `require`/`process`  |
+| Condition        | Any payload        | Input passes through; metadata records branch    | Activates true or false; 1s timeout       |
+| AI               | Any payload        | `{ text, model, simulated }`                     | OpenAI-compatible; retries                |
+| Wait             | Any payload        | Input passes through; metadata records wait      | Max 60s; occupies a worker slot           |
 
 A workflow has exactly one trigger. Nodes are reachable from that trigger; disconnected nodes are rejected.
 
@@ -540,18 +543,18 @@ A workflow has exactly one trigger. Nodes are reachable from that trigger; disco
 
 ## 12. Security model
 
-| Area | Implementation |
-| --- | --- |
-| Passwords | scrypt with per-password salt, N=16384, r=8, p=1 |
-| Sessions | 32-byte random token; SHA-256 stored; 30-day expiry; httpOnly, SameSite=Lax |
-| Credentials | AES-256-GCM, random 12-byte IV, auth tag, key from `ENCRYPTION_KEY` |
-| Webhook secrets | Optional shared secret, constant-time comparison |
-| SSRF | Protocol allowlist, embedded-credential rejection, private/link-local/metadata blocking, DNS resolution, redirect re-validation |
-| Payloads | 256KB webhook cap, recursive truncation, 1MB HTTP response cap |
-| Ownership | Every workflow/run/credential query is scoped by user ID |
-| Rate limits | Auth, demo, manual runs, webhooks, credentials |
-| Code isolation | `vm` timeout and restricted globals; documented as insufficient for hostile code |
-| Secrets in logs | Webhook secret is not stored in the payload; credentials never reach the client |
+| Area            | Implementation                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Passwords       | scrypt with per-password salt, N=16384, r=8, p=1                                                                                |
+| Sessions        | 32-byte random token; SHA-256 stored; 30-day expiry; httpOnly, SameSite=Lax                                                     |
+| Credentials     | AES-256-GCM, random 12-byte IV, auth tag, key from `ENCRYPTION_KEY`                                                             |
+| Webhook secrets | Optional shared secret, constant-time comparison                                                                                |
+| SSRF            | Protocol allowlist, embedded-credential rejection, private/link-local/metadata blocking, DNS resolution, redirect re-validation |
+| Payloads        | 256KB webhook cap, recursive truncation, 1MB HTTP response cap                                                                  |
+| Ownership       | Every workflow/run/credential query is scoped by user ID                                                                        |
+| Rate limits     | Auth, demo, manual runs, webhooks, credentials                                                                                  |
+| Code isolation  | `vm` timeout and restricted globals; documented as insufficient for hostile code                                                |
+| Secrets in logs | Webhook secret is not stored in the payload; credentials never reach the client                                                 |
 
 `ALLOW_PRIVATE_HTTP=true` exists for local development so seeded workflows can call `localhost:3000`. It must remain `false` in production.
 
@@ -559,23 +562,23 @@ A workflow has exactly one trigger. Nodes are reachable from that trigger; disco
 
 ## 13. Operating envelope
 
-| Limit | Value |
-| --- | --- |
-| Workflows per user | 40 |
-| Nodes per workflow | 80 |
-| Edges per workflow | 200 |
-| Webhook payload | 256KB |
-| HTTP response stored | 1MB |
-| HTTP timeout | 1–60s (default 10s) |
-| AI timeout | 45s |
-| Code / condition timeout | 2s / 1s |
-| Retry attempts | 1–5 |
-| Delay | 0–60s |
-| Worker concurrency | 1–8 (default 2) |
-| Scheduler tick | 15s |
-| Stuck-run reaper | 15 minutes |
-| Session lifetime | 30 days |
-| Guest demo retention | 7 days |
+| Limit                    | Value               |
+| ------------------------ | ------------------- |
+| Workflows per user       | 40                  |
+| Nodes per workflow       | 80                  |
+| Edges per workflow       | 200                 |
+| Webhook payload          | 256KB               |
+| HTTP response stored     | 1MB                 |
+| HTTP timeout             | 1–60s (default 10s) |
+| AI timeout               | 45s                 |
+| Code / condition timeout | 2s / 1s             |
+| Retry attempts           | 1–5                 |
+| Delay                    | 0–60s               |
+| Worker concurrency       | 1–8 (default 2)     |
+| Scheduler tick           | 15s                 |
+| Stuck-run reaper         | 15 minutes          |
+| Session lifetime         | 30 days             |
+| Guest demo retention     | 7 days              |
 
 ---
 

@@ -4,6 +4,11 @@
   "private": true,
   "description": "Visual workflow automation with a Postgres-backed execution engine.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pardhu2329/Relay.git"
+  },
+  "homepage": "https://github.com/Pardhu2329/Relay#readme",
   "engines": {
     "node": ">=22.0.0"
   },
