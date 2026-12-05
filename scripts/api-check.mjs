@@ -1,4 +1,4 @@
-const base = "http://localhost:3000";
+const base = process.env.RELAY_URL ?? "http://localhost:3000";
 
 let cookie = "";
 let failures = 0;

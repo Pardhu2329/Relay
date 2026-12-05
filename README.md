@@ -118,6 +118,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run dev`        | Next.js dev server                             |
 | `npm run dev:worker` | Worker with file watching                      |
 | `npm run dev:all`    | Both, labeled `web` / `worker`                 |
+| `npm run start:all`  | Production web + worker in one container       |
 | `npm run db:setup`   | Migrations + demo seed                         |
 | `npm run db:seed`    | Recreate the `demo@relay.dev` workspace        |
 | `npm test`           | 36 unit tests                                  |
@@ -138,6 +139,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `AI_BASE_URL`        | no       | Defaults to `https://api.openai.com/v1`                         |
 | `AI_MODEL`           | no       | Defaults to `gpt-4o-mini`                                       |
 | `ALLOW_PRIVATE_HTTP` | no       | `true` only for local demos; keep `false` in production         |
+| `COOKIE_SECURE`      | no       | Defaults to on in production; set `false` only for plain HTTP   |
 | `WORKER_CONCURRENCY` | no       | Worker loops, default `2`                                       |
 
 ## Testing
@@ -161,13 +163,17 @@ docker build -t relay .
 docker run --rm --env-file .env.local -p 3000:3000 relay
 # worker in a second terminal, same image:
 docker run --rm --env-file .env.local relay npm run worker
+# or run both processes in one container:
+docker run --rm --env-file .env.local -p 3000:3000 relay npm run start:all
 ```
 
 Run `npm run db:migrate` once against the database before starting containers. The Docker image contains both the web app and the worker; the command decides which process starts.
 
 ## Deployment
 
-Relay has two runtime processes. The web app can live on Vercel; the worker needs a long-running host.
+Step-by-step runbooks for Railway and Vercel + Neon live in **[DEPLOYMENT.md](DEPLOYMENT.md)**. No cloud resources are created automatically; the runbook explains secrets, migrations, health checks, and verification.
+
+Relay has two runtime processes. The web app can live on Vercel; the worker needs a long-running host. For the simplest reliable demo, deploy the production web + worker together on Railway (`npm run start:all`) with Railway Postgres.
 
 1. **Postgres** — Neon, Supabase, Railway, or any Postgres 15+. Use the pooled connection string if the provider requires it (`postgres.js` is configured with `prepare: false`).
 2. **Migrations** — run `npm run db:migrate` once against the production database. Optionally seed the demo account.
